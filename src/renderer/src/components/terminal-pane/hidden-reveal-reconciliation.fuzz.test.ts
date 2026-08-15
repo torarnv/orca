@@ -241,7 +241,6 @@ function buildScenario(seed: number): Scenario {
   // Hidden prefix: full agent-TUI churn so the snapshot is taken over rich terminal state.
   const prefixOps = buildAgentTuiStreamOps(rng, dims, {
     includeMouseModes: false,
-    includeOscHyperlinks: false,
     opCount: 3 + Math.floor(rng() * 6)
   })
   const prefixStream = prefixOps.join('')

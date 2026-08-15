@@ -33,12 +33,6 @@ export type AgentTuiStreamProfile = {
    *  rehydrate parity; the renderer-side fuzz cannot import that main-only
    *  module (tsconfig.tc.web.json excludes src/main/daemon), so it opts out. */
   includeMouseModes: boolean
-  /** OSC 8 hyperlinks mark their cells underlined in the xterm buffer, but
-   *  SerializeAddon never re-emits OSC 8 — production restores link ranges
-   *  out-of-band via snapshot.oscLinks (collectHeadlessOscLinkRanges), so
-   *  byte-replay fidelity legitimately drops that underline. The suites pin
-   *  the metadata compensation in a targeted test instead of fuzzing it. */
-  includeOscHyperlinks: boolean
   opCount: number
 }
 
@@ -174,15 +168,16 @@ function savedCursorDetour(rng: () => number, dims: AgentTuiStreamDims): string 
   return `\x1b7${cursorMotion(rng, dims)}${sgr(rng)}${textRun(rng)}\x1b[0m\x1b8`
 }
 
-function oscOp(rng: () => number, profile: AgentTuiStreamProfile): string {
+function oscOp(rng: () => number): string {
   const roll = rng()
   if (roll < 0.5) {
     return `\x1b]0;${textRun(rng)}\x07`
   }
   if (roll < 0.8) {
-    return profile.includeOscHyperlinks
-      ? `\x1b]8;;https://example.com/${int(rng, 1, 999)}\x07link\x1b]8;;\x07`
-      : `https://example.com/pr/${int(rng, 1, 999)}\r\n`
+    // OSC 8 cells round-trip cleanly: SerializeAddon re-emits the link and,
+    // with the URL no longer forcing an underline, live and restored cells
+    // report the same isUnderline() (see terminal-restore-parity-fixture).
+    return `\x1b]8;;https://example.com/${int(rng, 1, 999)}\x07link\x1b]8;;\x07`
   }
   return '\x1b]133;A\x07'
 }
@@ -239,7 +234,7 @@ function nextOp(
     return savedCursorDetour(rng, dims)
   }
   if (roll < 0.94) {
-    return oscOp(rng, profile)
+    return oscOp(rng)
   }
   return modeToggle(rng, profile)
 }

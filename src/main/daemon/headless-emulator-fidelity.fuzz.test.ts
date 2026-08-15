@@ -64,7 +64,6 @@ function buildCase(seed: number): FidelityCase {
   const opCount = 12 + Math.floor(rng() * 28)
   const ops = buildAgentTuiStreamOps(rng, dims, {
     includeMouseModes: true,
-    includeOscHyperlinks: false,
     opCount
   })
   return { seed, dims, ops, chunked: true }

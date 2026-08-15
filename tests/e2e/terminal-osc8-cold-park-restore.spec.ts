@@ -150,7 +150,9 @@ test('restores and opens an OSC 8 link after its terminal is cold-parked', async
     .toMatchObject({
       bufferType: 'alternate',
       serializedUri: true,
-      underlined: true,
+      // The OSC 8 URL no longer forces a buffer underline; the cell is bare
+      // and the hover affordance is drawn by the linkifier, not the cell attrs.
+      underlined: false,
       uri: url
     })
 
@@ -167,7 +169,9 @@ test('restores and opens an OSC 8 link after its terminal is cold-parked', async
     .toMatchObject({
       bufferType: 'alternate',
       serializedUri: true,
-      underlined: true,
+      // The OSC 8 URL no longer forces a buffer underline; the cell is bare
+      // and the hover affordance is drawn by the linkifier, not the cell attrs.
+      underlined: false,
       uri: url
     })
 
